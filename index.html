@@ -150,6 +150,23 @@ main{position:relative;z-index:1;min-height:calc(100% - 64px);padding:28px max(4
 .shots img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
 .shots figcaption{padding:8px 10px;font:600 14px 'Chakra Petch',sans-serif;letter-spacing:.06em}
 @media(max-width:900px){.fungrid{grid-template-columns:minmax(0,1fr)}}
+.route{margin:12px 0 0;font:600 14px 'Chakra Petch',sans-serif;letter-spacing:.08em;color:var(--muted);text-shadow:0 0 12px #000,0 0 4px #000}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}
+.head .stage{margin-left:auto}
+.stage{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(6px)}
+.stage .where{display:grid;gap:6px}
+.stage .btn{min-height:40px;padding:0 14px;font-size:13px}
+.stage .lbl{font:600 14px 'Chakra Petch',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stage .lbl b{color:var(--ink)}
+.pips{display:flex;align-items:center;gap:6px}
+.pips i{width:12px;height:12px;transform:rotate(45deg);border:2px solid var(--line)}
+.pips i.done{background:var(--mint);border-color:var(--mint)}
+.pips i.cur{background:var(--accent);border-color:#fff}
+.pips s{width:18px;height:2px;background:var(--line)}
+.pips s.done{background:var(--mint)}
+.stage .go{display:flex;flex-wrap:wrap;gap:10px}
+.keys{font-size:13px;color:var(--muted)}
+@media(max-width:600px){.head .stage{width:100%;margin-left:0}.stage .go{width:100%;flex-wrap:nowrap}.stage .go .btn{flex:1;justify-content:center;padding:0 10px;font-size:13px;letter-spacing:.06em;white-space:nowrap}.keys{display:none}}
 .match{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:4px 16px;padding:14px 16px;border-bottom:1px solid var(--line);align-items:center}
 .match:last-child{border:0}
 .match .bar2{grid-row:1/3;align-self:stretch;background:var(--mint)}
@@ -177,10 +194,10 @@ textarea{min-height:150px;resize:vertical}
 <header class="bar">
 <span></span>
 <nav>
-<a href="#home" data-v="home">Home</a>
 <a href="#about" data-v="about">About</a>
-<a href="#projects" data-v="projects" class="big">Projects</a>
 <a href="#resume" data-v="resume">Resume</a>
+<a href="#home" data-v="home" class="big">Home</a>
+<a href="#projects" data-v="projects">Projects</a>
 <a href="#message" data-v="message">Message</a>
 </nav>
 <div class="status"><i></i><b>Open to work</b></div>
@@ -231,7 +248,8 @@ textarea{min-height:150px;resize:vertical}
 <h1>ALEXANDER PHAN</h1>
 <div class="ribbon">Data Science · UCSD</div>
 </div>
-<a class="start" href="#projects">▶ Press start</a>
+<a class="start" href="#about">▶ Press start</a>
+<p class="route">4 stages: About → Resume → Projects → Message</p>
 </div>
 </div>
 </section>
@@ -298,10 +316,8 @@ textarea{min-height:150px;resize:vertical}
 
 <section class="view" id="v-resume">
 <div class="wrap">
-<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
 <h2 class="title">Match history</h2>
-<a class="btn solid" href="resume.pdf">Download resume (PDF)</a>
-</div>
+<div><a class="btn solid" href="resume.pdf" target="_blank" rel="noopener">Download resume (PDF)</a></div>
 <div class="panel" id="history"></div>
 </div>
 </section>
@@ -354,6 +370,15 @@ document.getElementById("history").innerHTML=history.map(h=>`<div class="match">
 const views=["home","about","resume","projects","message"];
 const show=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"home";for(const id of views)document.getElementById("v-"+id).classList.toggle("on",id===v);for(const a of document.querySelectorAll("nav a"))a.classList.toggle("on",a.dataset.v===v);window.scrollTo(0,0)};
 window.addEventListener("hashchange",show);show();
+const flow=["about","resume","projects","message"],nm={home:"Lobby",about:"About",resume:"Resume",projects:"Projects",message:"Message"};
+flow.forEach((v,i)=>{const w=document.querySelector("#v-"+v+" .wrap");if(!w)return;const prev=i?flow[i-1]:"home",next=flow[i+1];
+const pips=flow.map((f,j)=>(j?`<s class="${j<=i?"done":""}"></s>`:"")+`<i class="${j<i?"done":j===i?"cur":""}" title="${nm[f]}"></i>`).join("");
+const el=document.createElement("div");el.className="stage";el.setAttribute("aria-label","Stage navigation");el.title="Tip: use ← → arrow keys";
+el.innerHTML=`<div class="where"><span class="lbl">${next?`Stage ${i+1} of 4`:"Final stage"} · <b>${nm[v]}</b></span><div class="pips">${pips}</div></div><div class="go"><a class="btn" href="#${prev}">◀ ${nm[prev]}</a>${next?`<a class="btn solid" href="#${next}">Next: ${nm[next]} ▶</a>`:`<a class="btn solid" href="#home">Back to lobby ▶</a>`}</div>`;
+const first=w.firstElementChild,head=document.createElement("div");head.className="head";w.insertBefore(head,first);head.appendChild(first);head.appendChild(el)});
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,textarea")||e.altKey||e.metaKey||e.ctrlKey)return;const cur=views.includes(location.hash.slice(1))?location.hash.slice(1):"home",i=flow.indexOf(cur);
+if(e.key==="ArrowRight")location.hash=cur==="home"?"about":(flow[i+1]||"home");else if(e.key==="ArrowLeft")location.hash=i>0?flow[i-1]:"home";});
+
 document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();const t=document.getElementById("toast");t.textContent="Preview only: once the site is live, this form will send through Formspree. For now, email ahp009@ucsd.edu.";t.classList.add("on")});
 }
 </script>
